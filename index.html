@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSmart - Smart Curriculum Activity & Attendance App</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h2>EduSmart</h2>
+            </div>
+            <div class="loading-spinner"></div>
+            <p>Initializing Smart Learning Platform...</p>
+        </div>
+    </div>
+
+    <!-- Authentication Screen -->
+    <div id="auth-screen" class="auth-screen hidden">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h1>EduSmart</h1>
+                </div>
+                <p class="tagline">Smart Curriculum Activity & Attendance Management</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Login</button>
+                <button class="auth-tab" data-tab="register">Register</button>
+            </div>
+
+            <div class="auth-content">
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form active">
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select id="login-role" class="form-control">
+                            <option value="student">Student</option>
+                            <option value="teacher">Teacher</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email/ID</label>
+                        <input type="text" id="login-email" class="form-control" placeholder="Enter your email or ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full-width">Login</button>
+                    <div class="demo-accounts">
+                        <p class="demo-title">Demo Accounts:</p>
+                        <button type="button" class="demo-btn" data-role="student">Student Demo</button>
+                        <button type="button" class="demo-btn" data-role="teacher">Teacher Demo</button>
+                        <button type="button" class="demo-btn" data-role="admin">Admin Demo</button>
+                    </div>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" class="auth-form">
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select id="register-role" class="form-control">
+                            <option value="student">Student</option>
+                            <option value="teacher">Teacher</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="register-name" class="form-control" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="register-email" class="form-control" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Student/Employee ID</label>
+                        <input type="text" id="register-id" class="form-control" placeholder="Enter your ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="register-password" class="form-control" placeholder="Create a password" required>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full-width">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app-container" class="app-container hidden">
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <div class="nav-brand">
+                <i class="fas fa-graduation-cap"></i>
+                <span>EduSmart</span>
+            </div>
+            <div class="nav-center">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search activities, students, classes..." id="global-search">
+                </div>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-icon-btn" id="notifications-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+                <div class="user-profile" id="user-profile">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiMxRkI4Q0QiLz4KPHN2ZyB4PSI4IiB5PSI4IiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik0yMCAyMVYxOUE0IDQgMCAwIDAgMTYgMTVIOEE0IDQgMCAwIDAgNCA5VjIxIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSIxMiIgY3k9IjciIHI9IjQiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo8L3N2Zz4K" alt="User Avatar" class="user-avatar">
+                    <span class="user-name" id="user-display-name">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <!-- Student Sidebar -->
+            <nav class="sidebar-nav" id="student-nav">
+                <a href="#" class="nav-link active" data-view="student-dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-link" data-view="attendance">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Mark Attendance</span>
+                </a>
+                <a href="#" class="nav-link" data-view="activities">
+                    <i class="fas fa-tasks"></i>
+                    <span>My Activities</span>
+                </a>
+                <a href="#" class="nav-link" data-view="progress">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Progress Tracking</span>
+                </a>
+                <a href="#" class="nav-link" data-view="goals">
+                    <i class="fas fa-bullseye"></i>
+                    <span>Goals & Career</span>
+                </a>
+                <a href="#" class="nav-link" data-view="schedule">
+                    <i class="fas fa-calendar"></i>
+                    <span>Schedule</span>
+                </a>
+                <a href="#" class="nav-link" data-view="profile">
+                    <i class="fas fa-user-cog"></i>
+                    <span>Profile</span>
+                </a>
+            </nav>
+
+            <!-- Teacher Sidebar -->
+            <nav class="sidebar-nav hidden" id="teacher-nav">
+                <a href="#" class="nav-link active" data-view="teacher-dashboard">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-link" data-view="sessions">
+                    <i class="fas fa-play-circle"></i>
+                    <span>Live Sessions</span>
+                </a>
+                <a href="#" class="nav-link" data-view="class-management">
+                    <i class="fas fa-users"></i>
+                    <span>Class Management</span>
+                </a>
+                <a href="#" class="nav-link" data-view="analytics">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Student Analytics</span>
+                </a>
+                <a href="#" class="nav-link" data-view="assignments">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Assignments</span>
+                </a>
+                <a href="#" class="nav-link" data-view="reports">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Reports</span>
+                </a>
+            </nav>
+
+            <!-- Admin Sidebar -->
+            <nav class="sidebar-nav hidden" id="admin-nav">
+                <a href="#" class="nav-link active" data-view="admin-dashboard">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>System Overview</span>
+                </a>
+                <a href="#" class="nav-link" data-view="user-management">
+                    <i class="fas fa-users-cog"></i>
+                    <span>User Management</span>
+                </a>
+                <a href="#" class="nav-link" data-view="institution-analytics">
+                    <i class="fas fa-building"></i>
+                    <span>Institution Analytics</span>
+                </a>
+                <a href="#" class="nav-link" data-view="system-config">
+                    <i class="fas fa-cogs"></i>
+                    <span>Configuration</span>
+                </a>
+                <a href="#" class="nav-link" data-view="system-reports">
+                    <i class="fas fa-chart-area"></i>
+                    <span>System Reports</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn btn--outline btn--full-width" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content" id="main-content">
+            <!-- Student Dashboard -->
+            <div id="student-dashboard" class="view active">
+                <div class="view-header">
+                    <h1>Student Dashboard</h1>
+                    <p>Welcome back! Here's your learning progress overview.</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card quick-stats">
+                        <h3>Quick Stats</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-value">92%</div>
+                                <div class="stat-label">Attendance Rate</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">15</div>
+                                <div class="stat-label">Activities Completed</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">3</div>
+                                <div class="stat-label">Goals Achieved</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card attendance-overview">
+                        <h3>Attendance Overview</h3>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="student-attendance-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card recommended-activities">
+                        <h3>Recommended for You</h3>
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-code"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <h4>Python Programming Practice</h4>
+                                    <p>Technical Skills • 30 mins</p>
+                                </div>
+                                <button class="btn btn--sm btn--primary">Start</button>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-comments"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <h4>Communication Skills Workshop</h4>
+                                    <p>Soft Skills • 45 mins</p>
+                                </div>
+                                <button class="btn btn--sm btn--outline">Join</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card progress-tracking">
+                        <h3>Learning Progress</h3>
+                        <div class="progress-list">
+                            <div class="progress-item">
+                                <span>Technical Skills</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 75%"></div>
+                                </div>
+                                <span>75%</span>
+                            </div>
+                            <div class="progress-item">
+                                <span>Soft Skills</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 60%"></div>
+                                </div>
+                                <span>60%</span>
+                            </div>
+                            <div class="progress-item">
+                                <span>Academic Skills</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 85%"></div>
+                                </div>
+                                <span>85%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Marking View -->
+            <div id="attendance" class="view">
+                <div class="view-header">
+                    <h1>Mark Attendance</h1>
+                    <p>Choose your preferred method to mark attendance</p>
+                </div>
+
+                <div class="attendance-methods">
+                    <div class="method-card" data-method="qr">
+                        <div class="method-icon">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                        <h3>QR Code Scan</h3>
+                        <p>Scan the QR code displayed in your classroom</p>
+                        <button class="btn btn--primary method-btn">Scan QR Code</button>
+                    </div>
+
+                    <div class="method-card" data-method="bluetooth">
+                        <div class="method-icon">
+                            <i class="fas fa-bluetooth"></i>
+                        </div>
+                        <h3>Bluetooth Proximity</h3>
+                        <p>Automatic detection when you're near the classroom beacon</p>
+                        <button class="btn btn--primary method-btn">Connect Bluetooth</button>
+                    </div>
+
+                    <div class="method-card" data-method="face">
+                        <div class="method-icon">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <h3>Face Recognition</h3>
+                        <p>Use your camera for secure face recognition attendance</p>
+                        <button class="btn btn--primary method-btn">Start Camera</button>
+                    </div>
+
+                    <div class="method-card" data-method="manual">
+                        <div class="method-icon">
+                            <i class="fas fa-hand-paper"></i>
+                        </div>
+                        <h3>Manual Check-in</h3>
+                        <p>Mark attendance manually with session code</p>
+                        <button class="btn btn--outline method-btn">Enter Code</button>
+                    </div>
+                </div>
+
+                <div class="recent-attendance">
+                    <h3>Recent Attendance</h3>
+                    <div class="attendance-history">
+                        <div class="attendance-record">
+                            <div class="record-info">
+                                <h4>Data Structures - CSE301</h4>
+                                <p>Today, 09:30 AM</p>
+                            </div>
+                            <div class="record-status present">Present</div>
+                        </div>
+                        <div class="attendance-record">
+                            <div class="record-info">
+                                <h4>Database Management - CSE401</h4>
+                                <p>Today, 11:00 AM</p>
+                            </div>
+                            <div class="record-status present">Present</div>
+                        </div>
+                        <div class="attendance-record">
+                            <div class="record-info">
+                                <h4>Software Engineering - CSE501</h4>
+                                <p>Yesterday, 02:00 PM</p>
+                            </div>
+                            <div class="record-status absent">Absent</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teacher Dashboard -->
+            <div id="teacher-dashboard" class="view">
+                <div class="view-header">
+                    <h1>Teacher Dashboard</h1>
+                    <p>Manage your classes and track student progress</p>
+                </div>
+
+                <div class="dashboard-grid teacher-grid">
+                    <div class="dashboard-card live-sessions">
+                        <h3>Active Sessions</h3>
+                        <div class="session-list">
+                            <div class="session-item active">
+                                <div class="session-info">
+                                    <h4>Data Structures</h4>
+                                    <p>CSE-3A • Room 201</p>
+                                </div>
+                                <div class="session-stats">
+                                    <span class="attendance-count">28/30</span>
+                                    <span class="session-status live">LIVE</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn--primary btn--full-width">Create New Session</button>
+                    </div>
+
+                    <div class="dashboard-card class-overview">
+                        <h3>Class Analytics</h3>
+                        <div class="chart-container" style="position: relative; height: 250px;">
+                            <canvas id="teacher-analytics-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card student-engagement">
+                        <h3>Top Performing Students</h3>
+                        <div class="student-list">
+                            <div class="student-item">
+                                <div class="student-avatar">RS</div>
+                                <div class="student-info">
+                                    <h4>Rahul Sharma</h4>
+                                    <p>95% Attendance</p>
+                                </div>
+                                <div class="engagement-score">A+</div>
+                            </div>
+                            <div class="student-item">
+                                <div class="student-avatar">PP</div>
+                                <div class="student-info">
+                                    <h4>Priya Patel</h4>
+                                    <p>88% Attendance</p>
+                                </div>
+                                <div class="engagement-score">A</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard -->
+            <div id="admin-dashboard" class="view">
+                <div class="view-header">
+                    <h1>System Overview</h1>
+                    <p>Institution-wide analytics and management</p>
+                </div>
+
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">1,250</div>
+                            <div class="stat-title">Total Students</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">85</div>
+                            <div class="stat-title">Active Teachers</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">89.2%</div>
+                            <div class="stat-title">Attendance Rate</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">340</div>
+                            <div class="stat-title">Daily Activities</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid admin-grid">
+                    <div class="dashboard-card system-metrics">
+                        <h3>System Performance</h3>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="admin-metrics-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card recent-activity">
+                        <h3>Recent System Activity</h3>
+                        <div class="activity-feed">
+                            <div class="feed-item">
+                                <div class="feed-time">2 min ago</div>
+                                <div class="feed-content">New attendance session created by Prof. Kumar</div>
+                            </div>
+                            <div class="feed-item">
+                                <div class="feed-time">5 min ago</div>
+                                <div class="feed-content">142 students marked present in current sessions</div>
+                            </div>
+                            <div class="feed-item">
+                                <div class="feed-time">10 min ago</div>
+                                <div class="feed-content">12 proxy attempts prevented by AI system</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other views will be added by JavaScript as needed -->
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="attendance-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Mark Attendance</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Content will be dynamically added -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Panel -->
+    <div id="notifications-panel" class="notifications-panel hidden">
+        <div class="panel-header">
+            <h3>Notifications</h3>
+            <button class="panel-close">&times;</button>
+        </div>
+        <div class="notifications-list">
+            <div class="notification-item unread">
+                <div class="notification-icon">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <div class="notification-content">
+                    <h4>New Class Session</h4>
+                    <p>Database Management class starts in 15 minutes</p>
+                    <span class="notification-time">5 min ago</span>
+                </div>
+            </div>
+            <div class="notification-item">
+                <div class="notification-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="notification-content">
+                    <h4>Achievement Unlocked!</h4>
+                    <p>You've completed 15 activities this week</p>
+                    <span class="notification-time">2 hours ago</span>
+                </div>
+            </div>
+            <div class="notification-item">
+                <div class="notification-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div class="notification-content">
+                    <h4>Attendance Reminder</h4>
+                    <p>Don't forget to mark attendance for today's classes</p>
+                    <span class="notification-time">1 day ago</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
